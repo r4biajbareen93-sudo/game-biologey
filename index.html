@@ -1,0 +1,816 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قسم الطوارئ | مهمة إنقاذ</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#081522;
+color:#e5f5ff;
+font-family:Arial,sans-serif;
+}
+main{
+max-width:950px;
+margin:auto;
+padding:16px;
+}
+header,section{
+background:#11283b;
+border:1px solid #31536a;
+border-radius:18px;
+padding:18px;
+margin:12px 0;
+}
+h1,h2{margin:8px 0}
+small{color:#9fc5d8}
+p{line-height:1.8}
+button,input,textarea{font:inherit}
+button{
+background:#15617a;
+color:white;
+border:1px solid #4799ad;
+padding:14px;
+border-radius:10px;
+cursor:pointer;
+margin:5px 0;
+}
+button:hover{background:#21849a}
+input,textarea{
+width:100%;
+padding:14px;
+border-radius:9px;
+background:#091b2a;
+color:white;
+border:1px solid #55758a;
+margin:8px 0;
+font-size:16px;
+}
+textarea{min-height:100px}
+.monitor{
+background:#04130f;
+border:2px solid #285945;
+padding:12px;
+border-radius:12px;
+color:#71f8a8;
+direction:ltr;
+}
+.vitals{
+display:flex;
+justify-content:space-around;
+font-size:20px;
+flex-wrap:wrap;
+gap:10px;
+}
+.wave{
+stroke-dasharray:300;
+animation:trace 2s linear infinite;
+}
+@keyframes trace{
+from{stroke-dashoffset:300}
+to{stroke-dashoffset:0}
+}
+.lung{
+transform-box:fill-box;
+transform-origin:center;
+transition:transform .6s;
+}
+.particle{
+animation:travel 3s linear infinite;
+}
+@keyframes travel{
+from{transform:translateX(0)}
+to{transform:translateX(150px)}
+}
+.alert{color:#ffbd72}
+.good{color:#75f5b1}
+.choices button{
+display:block;
+width:100%;
+text-align:right;
+}
+.selected{
+outline:3px solid #ffd166;
+background:#235a65;
+}
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+gap:12px;
+}
+svg{width:100%;max-height:250px}
+.bar{
+height:10px;
+background:#294256;
+border-radius:9px;
+overflow:hidden;
+}
+.bar div{
+background:#42d9b1;
+height:100%;
+transition:width .4s;
+}
+.primary{
+background:#087f5b;
+width:100%;
+font-weight:bold;
+}
+.badge{
+display:inline-block;
+padding:7px 12px;
+border-radius:20px;
+background:#733c23;
+color:#ffe0a6;
+}
+.certificate{
+text-align:center;
+border:3px double #d8b56b;
+padding:25px;
+}
+[hidden]{display:none!important}
+@media(max-width:500px){
+main{padding:10px}
+header,section{padding:15px}
+h1{font-size:25px}
+button{min-height:45px}
+}
+@media print{
+body,section,header{
+background:white;
+color:black;
+}
+button{display:none}
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+<small>مدرسة الحكمة الثانوية – أم الفحم</small>
+<h1>🚨 قسم الطوارئ | مهمة إنقاذ</h1>
+<p>إعداد المعلمة: رابعة زياد اغبارية</p>
+<small>محاكاة تعليمية افتراضية – جهاز التنفس</small>
+<div class="bar">
+<div id="progress" style="width:0%"></div>
+</div>
+<p id="status"></p>
+</header>
+
+<div id="app">
+<section>
+<h2>🩺 أهلاً بك في قسم الطوارئ</h2>
+<p>أنت طبيب متدرب في قسم الطوارئ. أمامك أربع حالات تحتاج إلى جمع الأدلة وتحليلها واتخاذ القرارات العلمية الصحيحة.</p>
+<p>احذر! بعض تقارير الذكاء الاصطناعي تحتوي على معلومات خاطئة.</p>
+<label for="name">اسم الطبيب أو الفريق</label>
+<input id="name" placeholder="اكتب اسمك هنا">
+<button class="primary" onclick="start()">
+🥼 ارتدِ المعطف وابدأ المناوبة
+</button>
+<p>4 حالات | 16 تحدياً | 100 نقطة</p>
+<small>هذه محاكاة مدرسية وليست تدريباً طبياً سريرياً.</small>
+</section>
+</div>
+
+<noscript>
+يرجى فتح اللعبة في متصفح يدعم JavaScript.
+</noscript>
+
+</main>
+
+<script>
+
+const cases=[
+
+{
+title:'الحالة 01 | صعوبة دخول الهواء',
+
+story:'وصل مريض يعاني من ضعف في عضلات التنفس. لاحظ الفريق الطبي أن توسع القفص الصدري أثناء الشهيق محدود.',
+
+v:['24','90','105'],
+
+type:'lung',
+
+files:[
+'فحص الحركة: انقباض الحجاب الحاجز ضعيف.',
+'فحص الصدر: ازدياد حجم القفص الصدري محدود.',
+'مرجع علمي: يدخل الهواء نتيجة فرق الضغط بين الجو والرئتين.'
+],
+
+q:[
+'ما التفسير المباشر لانخفاض دخول الهواء؟',
+'يدّعي مساعد الذكاء الاصطناعي أن ضغط الهواء في الرئتين يرتفع أثناء الشهيق. صحح التقرير.',
+'أي سلسلة تفسر حالة المريض؟',
+'ما القرار المسؤول الذي يجب اتخاذه؟'
+],
+
+opts:[
+[
+'توسع أقل للقفص الصدري وفرق ضغط أقل',
+'ارتفاع مساحة سطح الحويصلات',
+'زيادة ارتباط الأوكسجين بالهيموغلوبين'
+],
+[
+'ينخفض ضغط الرئتين أثناء دخول الهواء',
+'الهواء يدخل بالنقل الفعال',
+'الضغط لا علاقة له بالتنفس'
+],
+[
+'ضعف الانقباض ← توسع أقل ← فرق ضغط أقل ← هواء أقل',
+'ضعف الانقباض ← توسع أكبر',
+'زيادة الضغط داخل الرئتين ← دخول الهواء'
+],
+[
+'إبلاغ الفريق الطبي ومراقبة التنفس وتفسير الخلل',
+'إجبار المريض على الركض',
+'تجاهل العلامات الحيوية'
+]
+],
+
+why:[
+'تؤثر عضلات التنفس على حجم القفص الصدري وبالتالي فرق الضغط.',
+'يتحرك الهواء من منطقة ضغط مرتفع إلى منطقة ضغط منخفض.',
+'ضعف انقباض العضلات يحد من توسع القفص الصدري.',
+'المعلومات العلمية تساعد الفريق الطبي ولا تستبدل تقييمه.'
+]
+},
+
+{
+title:'الحالة 02 | الحويصلات المتضررة',
+
+story:'مريض مدخن منذ سنوات يعاني من السعال والتعب أثناء المشي. أظهر الفحص تلفاً في الأهداب وتغيرات في الحويصلات الرئوية.',
+
+v:['26','89','108'],
+
+type:'alveoli',
+
+files:[
+'الأهداب متضررة والمخاط يتراكم.',
+'مساحة سطح الحويصلات الكلية منخفضة وجدرانها أكثر سماكة في هذه الحالة الافتراضية.',
+'تبادل الغازات عبر الحويصلات يحدث بآلية الانتشار.'
+],
+
+q:[
+'ما أثر تلف الأهداب؟',
+'يدّعي الذكاء الاصطناعي أن زيادة سماكة جدار الحويصلات تسرّع الانتشار. صحح التقرير.',
+'لماذا يتعب المريض أثناء الجهد الجسماني؟',
+'أي توصية تستند إلى الأدلة؟'
+],
+
+opts:[
+[
+'تراكم المخاط وضعف التخلص من الشوائب',
+'زيادة إنتاج ATP',
+'زيادة تنقية الهواء'
+],
+[
+'تزداد مسافة الانتشار فتقل نجاعته',
+'يحدث نقل فعال أسرع',
+'تختفي الحاجة للأوكسجين'
+],
+[
+'تبادل غازات أقل ← أوكسجين أقل للخلايا ← احتمال انخفاض إنتاج ATP',
+'المخاط ينتج ATP',
+'لا علاقة للرئتين بإنتاج الطاقة'
+],
+[
+'التقييم الطبي والإقلاع عن التدخين وتجنب الدخان',
+'التدخين لتحريك الأهداب',
+'تجاهل السعال'
+]
+],
+
+why:[
+'تساعد الأهداب على نقل المخاط والشوائب خارج المسالك التنفسية.',
+'زيادة مسافة الانتشار تقلل نجاعة تبادل الغازات.',
+'الأوكسجين ضروري للتنفس الخلوي الهوائي.',
+'إيقاف التعرض للدخان مهم إلى جانب التقييم الطبي.'
+]
+},
+
+{
+title:'الحالة 03 | الغاز الخفي',
+
+story:'عامل شعر بصداع ودوار بالقرب من جهاز احتراق داخل غرفة مغلقة. وصل إلى قسم الطوارئ بعد إخلاء المكان.',
+
+v:['25','—','112'],
+
+type:'hb',
+
+files:[
+'تم الكشف عن أول أكسيد الكربون CO في المكان.',
+'يرتبط CO بالهيموغلوبين بقوة أكبر من الأوكسجين.',
+'قياس التأكسج العادي لا يستبعد التسمم بأول أكسيد الكربون.'
+],
+
+q:[
+'أي آلية تضررت بصورة مباشرة؟',
+'يدّعي الذكاء الاصطناعي أن CO يرتبط بالهيموغلوبين بصورة أضعف من الأوكسجين. ما التصحيح؟',
+'لماذا قد يقل إنتاج ATP رغم استمرار الشهيق والزفير؟',
+'ما الإجراء المسؤول في هذه الحالة؟'
+],
+
+opts:[
+[
+'نقل الأوكسجين بواسطة الهيموغلوبين',
+'إنتاج المخاط فقط',
+'حركة الأهداب فقط'
+],
+[
+'يرتبط CO بقوة أكبر ويقلل قدرة الدم على نقل الأوكسجين',
+'CO هو الأوكسجين نفسه',
+'لا يرتبط CO بالدم'
+],
+[
+'يصل أوكسجين أقل إلى خلايا الجسم',
+'يزداد الأوكسجين داخل الخلايا',
+'يتوقف القلب دائماً بصورة فورية'
+],
+[
+'إبلاغ فريق الطوارئ عن التعرض وعدم الاعتماد على قياس التأكسج وحده',
+'إعادة المريض إلى الغرفة المغلقة',
+'انتظار ظهور رائحة الغاز'
+]
+],
+
+why:[
+'يحتل CO مواقع ارتباط في الهيموغلوبين.',
+'تقل قدرة الهيموغلوبين على حمل الأوكسجين.',
+'نقص الأوكسجين قد يحد من التنفس الخلوي الهوائي وإنتاج ATP.',
+'التعرض لأول أكسيد الكربون يحتاج إلى تقييم طبي عاجل.'
+]
+},
+
+{
+title:'الحالة 04 | إنذار الاتزان البدني',
+
+story:'وصل مريض يعاني من اضطراب في التنفس. أظهر فحص افتراضي للدم ارتفاع تركيز CO₂ وانخفاض قيمة pH.',
+
+v:['30','92','110'],
+
+type:'ph',
+
+files:[
+'ثاني أكسيد الكربون ناتج عن التنفس الخلوي.',
+'يتفاعل CO₂ مع الماء مكوناً حمض الكربونيك.',
+'العلاقة بين تركيز أيونات الهيدروجين وقيمة pH عكسية.'
+],
+
+q:[
+'ما سبب انخفاض قيمة pH في الدم؟',
+'يدّعي الذكاء الاصطناعي أن ارتفاع CO₂ يرفع قيمة pH. صحح التقرير.',
+'كيف تساعد الاستجابة الطبيعية للجسم في إعادة الاتزان؟',
+'ما المبدأ النهائي الذي تعتمده كطبيب متدرب؟'
+],
+
+opts:[
+[
+'ارتفاع تركيز أيونات الهيدروجين H⁺',
+'انخفاض تركيز أيونات الهيدروجين',
+'ارتفاع تركيز الأوكسجين بالضرورة'
+],
+[
+'ارتفاع CO₂ يزيد تركيز H⁺ ويخفض قيمة pH',
+'ارتفاع CO₂ يقلل حموضة الدم',
+'لا علاقة بين CO₂ وقيمة pH'
+],
+[
+'زيادة وتيرة التنفس تساعد على طرح CO₂',
+'توقف التنفس يطرح CO₂',
+'زيادة CO₂ تعيد قيمة pH تلقائياً'
+],
+[
+'التحقق من الأدلة وإبلاغ الفريق المختص',
+'قبول تقرير الذكاء الاصطناعي دون فحص',
+'اختيار القرار حسب سرعة الإجابة'
+]
+],
+
+why:[
+'زيادة تركيز H⁺ تؤدي إلى انخفاض قيمة pH.',
+'يتكون حمض الكربونيك وتزداد أيونات الهيدروجين.',
+'زيادة طرح CO₂ تعاكس التغير الأولي، وهذه تغذية مرتدة سالبة.',
+'الإنسان مسؤول عن التحقق من المعلومات واتخاذ القرارات.'
+]
+}
+
+];
+
+let idx=0;
+let stage=0;
+let score=0;
+let seen=[];
+let selected=-1;
+let hints=0;
+let errors=0;
+let doctor='';
+let reports=[];
+
+const app=document.getElementById('app');
+
+function esc(x){
+return String(x).replace(/[&<>"']/g,m=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[m]));
+}
+
+function start(){
+doctor=document.getElementById('name').value.trim();
+if(!doctor) doctor='الطبيب المتدرب';
+render();
+window.scrollTo(0,0);
+}
+
+function breathe(inhale){
+
+const lungs=document.getElementById('lungs');
+const diaphragm=document.getElementById('di');
+
+lungs.style.transform=inhale?'scale(1.15,1.12)':'scale(1,1)';
+
+diaphragm.setAttribute('d',
+inhale?'M45 172Q160 170 275 172':
+'M45 172Q160 105 275 172');
+
+document.getElementById('arrow').textContent=
+inhale?'↓ دخول الهواء':'↑ خروج الهواء';
+
+document.getElementById('demo').textContent=
+inhale?
+'انقباض الحجاب الحاجز: يزداد حجم القفص الصدري وينخفض ضغط الهواء في الرئتين أثناء دخول الهواء.':
+'ارتخاء الحجاب الحاجز: يقل حجم القفص الصدري ويرتفع ضغط الهواء في الرئتين أثناء خروج الهواء.';
+}
+
+function gasChange(co){
+document.getElementById('gas').textContent=co?'CO':'O₂';
+document.getElementById('demo').textContent=co?
+'يرتبط CO بالهيموغلوبين ويقلل قدرته على نقل الأوكسجين.':
+'مواقع الارتباط متاحة للأوكسجين.';
+}
+
+function visual(t){
+
+if(t==='lung') return `
+<h3>محاكي حركة التنفس</h3>
+<svg viewBox="0 0 320 210">
+<path d="M160 10V85M160 70L110 100M160 70L210 100"
+stroke="#a9dfed" stroke-width="10" fill="none"/>
+<g class="lung" id="lungs"
+fill="#de8498" stroke="#ffbac8" stroke-width="2">
+<path d="M145 45C100 20 40 90 45 150Q65 190 145 145Z"/>
+<path d="M175 45C220 20 280 90 275 150Q255 190 175 145Z"/>
+</g>
+<path id="di" d="M45 172Q160 105 275 172"
+stroke="#ffd166" stroke-width="6" fill="none"/>
+<text id="arrow" x="160" y="200"
+text-anchor="middle" fill="white" font-size="14">
+تحكم بالتنفس
+</text>
+</svg>
+<button onclick="breathe(true)">انقباض</button>
+<button onclick="breathe(false)">ارتخاء</button>
+<p id="demo">جرّب الحالتين ولاحظ التغير.</p>
+`;
+
+if(t==='alveoli') return `
+<h3>مختبر الحويصلات الرئوية</h3>
+<svg viewBox="0 0 320 180">
+<g fill="#ef9da9" stroke="#ffd0d5" stroke-width="2">
+<circle cx="80" cy="55" r="37"/>
+<circle cx="125" cy="40" r="33"/>
+<circle cx="165" cy="60" r="40"/>
+<circle cx="210" cy="45" r="31"/>
+</g>
+<rect id="wall" x="20" y="97" width="280"
+height="5" fill="#dba6a6"/>
+<rect x="20" y="115" width="280"
+height="40" rx="20" fill="#a23850"/>
+<g fill="#7ee5ff">
+<circle cx="100" cy="75" r="8">
+<animate attributeName="cy"
+values="75;130" dur="3s"
+repeatCount="indefinite"/>
+</circle>
+<circle cx="160" cy="75" r="8">
+<animate attributeName="cy"
+values="75;135" dur="4s"
+repeatCount="indefinite"/>
+</circle>
+</g>
+<circle cx="220" cy="130" r="8" fill="#ffd166">
+<animate attributeName="cy"
+values="130;55" dur="3s"
+repeatCount="indefinite"/>
+</circle>
+<text x="20" y="90" fill="white">O₂ ↓</text>
+<text x="245" y="90" fill="#ffd166">CO₂ ↑</text>
+</svg>
+<label>تحكم بسماكة جدار الحويصلات</label>
+<input type="range" min="1" max="5" value="1"
+oninput="changeWall(this.value)">
+<p id="diffusion">جدار رقيق: نجاعة انتشار أعلى</p>
+`;
+
+if(t==='hb') return `
+<h3>معركة الهيموغلوبين</h3>
+<svg viewBox="0 0 320 160">
+<rect x="15" y="35" width="290"
+height="95" rx="40" fill="#772a3e"/>
+<g class="particle">
+<ellipse cx="55" cy="80" rx="36"
+ry="23" fill="#d95466"/>
+<circle cx="55" cy="63" r="16" fill="#1686b9"/>
+<text id="gas" x="55" y="68"
+fill="white" text-anchor="middle">O₂</text>
+</g>
+</svg>
+<button onclick="gasChange(true)">
+التعرض لـ CO
+</button>
+<button onclick="gasChange(false)">
+دون تعرض
+</button>
+<p id="demo">قارن قدرة الدم على نقل الأوكسجين.</p>
+`;
+
+return `
+<h3>مختبر الاتزان البدني</h3>
+<label>غيّر مستوى CO₂ الافتراضي</label>
+<input type="range" min="0" max="4" value="3"
+oninput="changePH(this.value)">
+<div class="monitor" dir="rtl">
+<p id="carbon">CO₂ مرتفع</p>
+<p id="hydrogen">H⁺ مرتفع</p>
+<p id="ph">pH منخفض</p>
+<p id="respiration">تحفيز مركز التنفس يزداد</p>
+</div>
+<p dir="ltr" style="text-align:center">
+CO₂ + H₂O ⇌ H₂CO₃ ⇌ H⁺ + HCO₃⁻
+</p>
+`;
+}
+
+function changeWall(value){
+
+document.getElementById('wall')
+.setAttribute('height',Number(value)*3);
+
+document.getElementById('diffusion').textContent=
+Number(value)>2?
+'جدار أكثر سماكة: تزداد مسافة الانتشار وتقل نجاعته.':
+'جدار رقيق نسبياً: نجاعة انتشار أعلى.';
+}
+
+function changePH(value){
+
+let n=Number(value);
+
+document.getElementById('carbon').textContent=
+n>2?'CO₂ مرتفع':n===2?'CO₂ طبيعي':'CO₂ منخفض';
+
+document.getElementById('hydrogen').textContent=
+n>2?'H⁺ مرتفع':n===2?'H⁺ طبيعي':'H⁺ منخفض';
+
+document.getElementById('ph').textContent=
+n>2?'pH منخفض':n===2?'pH طبيعي':'pH مرتفع';
+
+document.getElementById('respiration').textContent=
+n>2?'تحفيز مركز التنفس يزداد':
+n===2?'تنظيم التنفس متزن':
+'تحفيز مركز التنفس يقل';
+}
+
+function render(){
+
+if(idx===cases.length){
+
+document.getElementById('progress').style.width='100%';
+document.getElementById('status').textContent='اكتملت المناوبة';
+
+app.innerHTML=`
+<section class="certificate">
+<h1>🏆 شهادة إنجاز</h1>
+<h3>مدرسة الحكمة الثانوية – أم الفحم</h3>
+<p>تُمنح هذه الشهادة التعليمية الرمزية إلى</p>
+<h2>${esc(doctor)}</h2>
+<p>لاجتياز الحالات الأربع في محاكاة جهاز التنفس.</p>
+<h2>طبيب طوارئ متدرب</h2>
+<h3>خبير جهاز التنفس</h3>
+<h1 class="good">${score}/100</h1>
+<p>إعداد المعلمة: رابعة زياد اغبارية</p>
+<button onclick="window.print()">طباعة الشهادة</button>
+<button onclick="location.reload()">مناوبة جديدة</button>
+</section>
+<section>
+<h3>سجل التعليلات للمعلمة</h3>
+${reports.map(r=>'<p>'+esc(r)+'</p>').join('')}
+</section>
+`;
+window.scrollTo(0,0);
+return;
+}
+
+let c=cases[idx];
+
+let order=[0,1,2].sort(
+(a,b)=>((a+idx+stage)%3)-((b+idx+stage)%3)
+);
+
+document.getElementById('status').textContent=
+'د. '+doctor+' | الحالة '+(idx+1)+'/4 | النقاط '+score;
+
+document.getElementById('progress').style.width=
+((idx*4+stage)/16*100)+'%';
+
+app.innerHTML=`
+
+<section>
+<span class="badge">ملف مريض افتراضي ${idx+1}</span>
+<h2>${c.title}</h2>
+<p>${c.story}</p>
+
+<div class="grid">
+
+<div class="monitor">
+<small>SIMULATED PATIENT MONITOR</small>
+
+<svg viewBox="0 0 300 70">
+<path class="wave"
+d="M0 40H50L60 35L70 40L80 10L89 62L98 40H150L160 35L170 40L180 10L189 62L198 40H300"
+fill="none" stroke="#5fff98" stroke-width="2"/>
+</svg>
+
+<div class="vitals">
+<span>RR ${c.v[0]}</span>
+<span>SpO₂ ${c.v[1]}${c.v[1]==='—'?'':'%'}</span>
+<span>HR ${c.v[2]}</span>
+</div>
+
+<p dir="rtl">
+RR: وتيرة التنفس<br>
+SpO₂: قراءة تشبع الأوكسجين<br>
+HR: وتيرة نبض القلب
+</p>
+
+</div>
+
+<div>
+${visual(c.type)}
+<small>محاكاة علمية نوعية مبسطة</small>
+</div>
+
+</div>
+</section>
+
+<section id="mission">
+
+<h2>${[
+'🔍 ١ | جمع الأدلة',
+'🤖 ٢ | كشف تضليل الذكاء الاصطناعي',
+'🧠 ٣ | التفسير العلمي',
+'🩺 ٤ | القرار والتقييم'
+][stage]}</h2>
+
+<p>افتح جميع الأدلة قبل اعتماد قرارك.</p>
+
+<div id="evidence">
+
+${c.files.map((f,i)=>`
+<button style="width:100%;text-align:right"
+onclick="reveal(${i})" id="ev${i}">
+${seen.includes(i)?esc(f):'📁 افتح الدليل '+(i+1)}
+</button>
+`).join('')}
+
+</div>
+
+<div id="challenge" ${seen.length<3?'hidden':''}>
+
+<h3>${c.q[stage]}</h3>
+
+<div class="choices">
+
+${order.map(i=>`
+<button id="op${i}" onclick="pick(${i})">
+${c.opts[stage][i]}
+</button>
+`).join('')}
+
+</div>
+
+<label for="reason">التعليل العلمي للطبيب</label>
+
+<textarea id="reason"
+placeholder="اشرح بلغتك لماذا اخترت هذا القرار، مستعيناً بالأدلة العلمية."></textarea>
+
+<button onclick="hint()">
+💡 طلب تلميح
+</button>
+
+<button class="primary" onclick="check()">
+🔐 اعتماد القرار وفتح المرحلة التالية
+</button>
+
+<p id="feedback" class="alert"></p>
+
+<small>
+التعليل الكتابي يخضع لمراجعة المعلمة.
+</small>
+
+</div>
+</section>
+`;
+}
+
+function reveal(i){
+
+if(!seen.includes(i)) seen.push(i);
+
+document.getElementById('ev'+i).textContent=
+'✓ '+cases[idx].files[i];
+
+if(seen.length===3){
+document.getElementById('challenge').hidden=false;
+}
+}
+
+function pick(i){
+
+selected=i;
+
+document.querySelectorAll('.choices button')
+.forEach(b=>b.classList.remove('selected'));
+
+document.getElementById('op'+i)
+.classList.add('selected');
+}
+
+function hint(){
+
+if(hints<2) hints++;
+
+document.getElementById('feedback').textContent=
+hints===1?
+'راجع الدليل العلمي المرتبط بالسؤال.':
+cases[idx].why[stage];
+}
+
+function check(){
+
+let reason=document.getElementById('reason').value.trim();
+
+let feedback=document.getElementById('feedback');
+
+if(selected<0){
+feedback.textContent='اختر إجابة أولاً.';
+return;
+}
+
+if(reason.length<15){
+feedback.textContent='اكتب تعليلاً علمياً واضحاً قبل اعتماد القرار.';
+return;
+}
+
+if(selected!==0){
+errors++;
+feedback.textContent='القرار غير صحيح. راجع الأدلة وحاول مرة أخرى.';
+return;
+}
+
+reports.push(
+'الحالة '+(idx+1)+
+'، المرحلة '+(stage+1)+
+': '+reason
+);
+
+score+=Math.max(0,(stage===3?7:6)-hints-errors);
+
+stage++;
+selected=-1;
+hints=0;
+errors=0;
+
+if(stage===4){
+idx++;
+stage=0;
+seen=[];
+render();
+window.scrollTo(0,0);
+}else{
+render();
+document.getElementById('mission')
+.scrollIntoView({behavior:'smooth'});
+}
+}
+
+</script>
+</body>
+</html>
